@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Узагальнення та систематизація знань. Захист навчальних проєктів — 8 клас НУШ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 45%, #ecfdf5 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #e2e8f0;
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+    }
+    .stage-panel {
+      display: none;
+      animation: fadeUp 0.3s ease-out;
+    }
+    .stage-panel.active {
+      display: block;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #0369a1 0%, #059669 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px -4px rgba(3, 105, 161, 0.35);
+    }
+    .match-item {
+      transition: all 0.18s ease;
+    }
+    .match-item.selected {
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
+    .match-item.matched {
+      border-color: #059669;
+      background-color: #ecfdf5;
+      color: #065f46;
+      opacity: 0.9;
+    }
+    .match-item.wrong {
+      border-color: #e11d48;
+      background-color: #fff1f2;
+      animation: shake 0.3s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col pb-12">
+
+  <!-- Спливаюче сповіщення (замість alert) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl border text-sm font-medium transition-all"></div>
+
+  <!-- Модальне вікно попередження про втрату фокусу -->
+  <div id="focusModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-amber-200 text-center">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Увага: втрата фокусу вкладки</h3>
+      <p class="text-sm text-slate-600 mb-4">
+        Система академічної доброчесності зафіксувала перемикання вкладки або згортання вікна. Подія внесена до підсумкового протоколу уроку.
+      </p>
+      <div class="inline-flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-2 text-sm font-semibold mb-5">
+        <span>Виходів із вкладки:</span>
+        <span id="modalFocusVal" class="font-extrabold text-amber-700">0</span>
+      </div>
+      <button onclick="closeFocusModal()" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold transition cursor-pointer">
+        Повернутися до уроку
+      </button>
+    </div>
+  </div>
+
+  <!-- Закріплена верхня панель -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Заголовок -->
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-0.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">Фізика • 8 клас НУШ</span>
+            <span class="text-[11px] font-medium text-slate-500">В. Г. Бар’яхтар, С. О. Довгий</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+            Узагальнення та систематизація знань. Захист навчальних проєктів
+          </h1>
+        </div>
+
+        <!-- Метрики: Таймер 45 хв, Anti-Cheat, Бал -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- Таймер 45:00 -->
+          <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
+            <svg class="w-4 h-4 text-sky-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span id="lessonTimer" class="font-mono font-bold text-sm text-slate-900 w-12 text-center">45:00</span>
+            <button id="timerStartPauseBtn" onclick="toggleLessonTimer()" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white transition cursor-pointer">
+              Старт
+            </button>
+            <button onclick="resetLessonTimer()" title="Скинути таймер" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+              ↻
+            </button>
+          </div>
+
+          <!-- Індикатор доброчесності -->
+          <div id="integrityBadge" class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-1.5 text-xs font-semibold" title="Лічильник виходів із вкладки / спроб вставки тексту">
+            <span>Фокус: <strong id="focusCount">0</strong></span>
+            <span class="text-emerald-300">|</span>
+            <span>Вставка: <strong id="pasteCount">0</strong></span>
+          </div>
+
+          <!-- Підсумковий бал -->
+          <div class="flex items-center gap-1.5 bg-sky-50 border border-sky-200 text-sky-900 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold">
+            <span>Бал:</span>
+            <span id="headerScore" class="text-base font-extrabold text-emerald-700">0</span>
+            <span class="text-slate-500 font-medium">/ 12</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Прогрес-бар -->
+      <div class="mt-2.5 flex items-center gap-3">
+        <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-sky-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 20%;"></div>
+        </div>
+        <span id="progressText" class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">Етап 1 із 5</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Навігація по 5 етапах -->
+  <nav class="max-w-6xl w-full mx-auto px-4 mt-5">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      <button onclick="goToStage(1)" id="nav-1" class="nav-btn active p-2.5 rounded-xl bg-white border border-slate-200 text-left text-xs sm:text-sm font-semibold text-slate-700 transition cursor-pointer">
+        <div class="text-[10px] opacity-75 uppercase">4 хв</div>
+        <div>1. Регламент</div>
+      </button>
+      <button onclick="goToStage(2)" id="nav-2" class="nav-btn p-2.5 rounded-xl bg-white border border-slate-200 text-left text-xs sm:text-sm font-semibold text-slate-700 hover:border-sky-300 transition cursor-pointer">
+        <div class="text-[10px] opacity-75 uppercase">10 хв • до 3 б.</div>
+        <div>2. Систематизація</div>
+      </button>
+      <button onclick="goToStage(3)" id="nav-3" class="nav-btn p-2.5 rounded-xl bg-white border border-slate-200 text-left text-xs sm:text-sm font-semibold text-slate-700 hover:border-sky-300 transition cursor-pointer">
+        <div class="text-[10px] opacity-75 uppercase">18 хв • до 5 б.</div>
+        <div>3. Захист проєктів</div>
+      </button>
+      <button onclick="goToStage(4)" id="nav-4" class="nav-btn p-2.5 rounded-xl bg-white border border-slate-200 text-left text-xs sm:text-sm font-semibold text-slate-700 hover:border-sky-300 transition cursor-pointer">
+        <div class="text-[10px] opacity-75 uppercase">9 хв • до 4 б.</div>
+        <div>4. Контроль</div>
+      </button>
+      <button onclick="goToStage(5)" id="nav-5" class="nav-btn p-2.5 rounded-xl bg-white border border-slate-200 text-left text-xs sm:text-sm font-semibold text-slate-700 hover:border-sky-300 transition cursor-pointer col-span-2 sm:col-span-1">
+        <div class="text-[10px] opacity-75 uppercase">4 хв</div>
+        <div>5. Протокол</div>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Основний контейнер -->
+  <main class="max-w-6xl w-full mx-auto px-4 mt-6 flex-1">
+
+    <!-- ==================== ЕТАП 1: ОРГАНІЗАЦІЯ ТА РЕГЛАМЕНТ ==================== -->
+    <section id="stage-1" class="stage-panel active space-y-6">
+      <div class="card p-6 sm:p-8 bg-gradient-to-br from-sky-800 via-sky-700 to-emerald-700 text-white border-0">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-3">
+          Етап 1 • Організація та регламент (4 хв)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Підсумовуємо теплові явища та захищаємо власні дослідження</h2>
+        <p class="text-sky-50 text-sm sm:text-base max-w-3xl leading-relaxed">
+          Сьогодні ми систематизуємо основні фізичні величини, формули й закони теплових процесів, а також презентуємо навчальні проєкти. Будьте уважними, аргументуйте свої думки та дотримуйтеся принципів академічної доброчесності.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-6">
+        <!-- Правила та розподіл 12 балів -->
+        <div class="md:col-span-6 card p-6 space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">Розподіл 12 балів</h3>
+          <div class="space-y-2.5 text-sm">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-sky-50 border border-sky-100">
+              <span class="font-medium text-slate-800">Етап 2. Інтерактивне узагальнення (пари + помилки)</span>
+              <span class="font-extrabold text-sky-700">3 б.</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+              <span class="font-medium text-slate-800">Етап 3. Захист / рецензування проєкту (рубрика)</span>
+              <span class="font-extrabold text-emerald-700">5 б.</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-medium text-slate-800">Етап 4. Підсумковий контроль (тест + задача)</span>
+              <span class="font-extrabold text-slate-800">4 б.</span>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-200">
+            <h4 class="text-sm font-bold text-slate-900 mb-2">Правила захисту проєкту:</h4>
+            <ul class="text-sm text-slate-600 space-y-1.5 list-disc list-inside">
+              <li>Регламент виступу спікера — <strong>до 3 хвилин</strong>.</li>
+              <li>У текстових відповідях і задачі <strong>вставка (Paste) вимкнена</strong>.</li>
+              <li>Перемикання вкладки браузера фіксується в протоколі.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Форма реєстрації сесії -->
+        <div class="md:col-span-6 card p-6 flex flex-col justify-between">
+          <div class="space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Реєстрація учасника / команди</h3>
+            <div>
+              <label for="studentName" class="block text-xs font-semibold text-slate-600 mb-1">ПІБ учня або назва команди</label>
+              <input id="studentName" type="text" placeholder="Наприклад: Іваненко Олена / Команда «Кельвін»" class="w-full p-3 rounded-xl border border-slate-300 focus:border-sky-600 focus:outline-none text-sm" />
+            </div>
+            <div>
+              <label for="projectTitle" class="block text-xs font-semibold text-slate-600 mb-1">Назва навчального проєкту</label>
+              <input id="projectTitle" type="text" placeholder="Наприклад: Енергозбереження у шкільному кабінеті" class="w-full p-3 rounded-xl border border-slate-300 focus:border-sky-600 focus:outline-none text-sm" />
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+              <span class="text-slate-500 font-medium">Поточний ID сесії (seed):</span>
+              <span id="stage1SessionId" class="font-mono font-bold text-sky-800">—</span>
+            </div>
+          </div>
+
+          <button onclick="startLesson()" class="mt-6 w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-700 to-emerald-600 hover:from-sky-800 hover:to-emerald-700 text-white font-bold shadow-md transition cursor-pointer">
+            Розпочати урок і запустити таймер →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ЕТАП 2: СИСТЕМАТИЗАЦІЯ ЗНАНЬ (до 3 б.) ==================== -->
+    <section id="stage-2" class="stage-panel space-y-6">
+      <div class="card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Етап 2 • Систематизація знань (10 хв)</span>
+          <h2 class="text-xl font-extrabold text-slate-900">Карта понять та пошук фізичних помилок</h2>
+        </div>
+        <div class="text-sm font-bold px-3 py-1.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 self-start sm:self-auto">
+          Набрано на етапі: <span id="stage2ScoreDisplay">0</span> / 3 б.
+        </div>
+      </div>
+
+      <!-- Частина А: Встановлення відповідностей (1.5 бала -> 6 пар * 0.25) -->
+      <div class="card p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-bold text-slate-900">1. Встановіть відповідність (до 1,5 б.)</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Натисніть на фізичну величину ліворуч, а потім — на її формулу та одиницю СІ праворуч (зручно на смартфоні й ПК).</p>
+          </div>
+          <span id="matchProgress" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">0 / 6 пар</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Фізична величина</div>
+            <div id="matchLeft" class="space-y-2"></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Формула та одиниця СІ</div>
+            <div id="matchRight" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Частина Б: Знайди помилку в міркуванні (1.5 бала -> 3 питання * 0.5) -->
+      <div class="card p-6">
+        <h3 class="font-bold text-slate-900 mb-1">2. Міні-конструктор «Знайди помилку в міркуванні» (до 1,5 б.)</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mb-4">Оберіть правильне фізичне спростування для кожного хибного твердження, яке часто трапляється в учнівських проєктах.</p>
+        <div id="errorsContainer" class="space-y-4"></div>
+        <div class="mt-5 flex justify-end">
+          <button id="checkErrorsBtn" onclick="checkErrorsBlock()" class="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-semibold transition cursor-pointer">
+            Перевірити спростування
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="goToStage(1)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold transition cursor-pointer">← Назад</button>
+        <button onclick="goToStage(3)" class="px-6 py-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold transition cursor-pointer">До захисту проєктів →</button>
+      </div>
+    </section>
+
+    <!-- ==================== ЕТАП 3: ЗАХИСТ НАВЧАЛЬНИХ ПРОЄКТІВ (до 5 б.) ==================== -->
+    <section id="stage-3" class="stage-panel space-y-6">
+      <div class="card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Етап 3 • Захист навчальних проєктів (18 хв)</span>
+          <h2 class="text-xl font-extrabold text-slate-900">Режим спікера, рубрика та запитання опонента</h2>
+        </div>
+        <div class="text-sm font-bold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 self-start sm:self-auto">
+          Оцінка проєкту: <span id="stage3ScoreDisplay">0</span> / 5 б.
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Режим спікера: таймер 3:00 та шпаргалка -->
+        <div class="lg:col-span-5 card p-6 flex flex-col justify-between space-y-5">
+          <div>
+            <h3 class="font-bold text-slate-900 mb-3">Таймер пітчу спікера</h3>
+            <div class="bg-slate-900 text-white rounded-2xl p-5 text-center">
+              <div id="pitchTimer" class="font-mono text-4xl font-extrabold tracking-wider text-emerald-400">03:00</div>
+              <div class="mt-4 flex justify-center gap-2">
+                <button id="pitchBtn" onclick="togglePitchTimer()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                  Старт
+                </button>
+                <button onclick="resetPitchTimer()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition cursor-pointer">
+                  Скинути
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-sky-50 border border-sky-100 rounded-xl p-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-2">Шпаргалка-структура виступу</h4>
+            <ol class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-decimal list-inside">
+              <li><strong>Мета і гіпотеза:</strong> яку проблему досліджуємо?</li>
+              <li><strong>Методика:</strong> прилади, експеримент або джерела даних.</li>
+              <li><strong>Розрахунки:</strong> формули й правильні одиниці СІ.</li>
+              <li><strong>Висновок:</strong> чи підтвердилася гіпотеза та практична користь.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Рубрика оцінювання проєкту (0–5 балів) -->
+        <div class="lg:col-span-7 card p-6">
+          <h3 class="font-bold text-slate-900 mb-1">Картка оцінювання / самооцінювання (0–5 балів)</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mb-4">Позначте критерії, які повністю виконані у проєкті (кожен критерій — 1 бал):</p>
+
+          <div class="space-y-2.5" id="rubricList">
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="checkbox" class="rubric-cb mt-0.5 w-4 h-4 accent-emerald-600" onchange="updateRubricScore()" />
+              <div>
+                <div class="text-sm font-semibold text-slate-900">1. Чітка мета та гіпотеза</div>
+                <div class="text-xs text-slate-500">Сформульовано дослідницьке питання та очікуваний результат.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="checkbox" class="rubric-cb mt-0.5 w-4 h-4 accent-emerald-600" onchange="updateRubricScore()" />
+              <div>
+                <div class="text-sm font-semibold text-slate-900">2. Експеримент / методика дослідження</div>
+                <div class="text-xs text-slate-500">Описано хід роботи, прилади або реальний план спостережень.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="checkbox" class="rubric-cb mt-0.5 w-4 h-4 accent-emerald-600" onchange="updateRubricScore()" />
+              <div>
+                <div class="text-sm font-semibold text-slate-900">3. Розрахунки та одиниці СІ</div>
+                <div class="text-xs text-slate-500">Коректне використання формул і переведення величин у СІ.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="checkbox" class="rubric-cb mt-0.5 w-4 h-4 accent-emerald-600" onchange="updateRubricScore()" />
+              <div>
+                <div class="text-sm font-semibold text-slate-900">4. Аргументовані висновки</div>
+                <div class="text-xs text-slate-500">Зроблено зв’язок між отриманими даними та практичним застосуванням.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="checkbox" class="rubric-cb mt-0.5 w-4 h-4 accent-emerald-600" onchange="updateRubricScore()" />
+              <div>
+                <div class="text-sm font-semibold text-slate-900">5. Відповіді на запитання опонента</div>
+                <div class="text-xs text-slate-500">Самостійне пояснення фізичної суті без читання з аркуша.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Генератор випадкового запитання від опонента -->
+      <div class="card p-6 border-sky-200 bg-sky-50/40">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-bold text-slate-900">Запитання на розуміння від опонента</h3>
+            <p class="text-xs text-slate-500">Напишіть власну відповідь (мінімум 20 символів). Вставка тексту заблокована.</p>
+          </div>
+          <button onclick="pickOpponentQuestion()" class="px-3.5 py-2 rounded-xl bg-white border border-sky-300 hover:bg-sky-100 text-sky-800 text-xs font-bold transition cursor-pointer self-start sm:self-auto">
+            ↻ Інше запитання
+          </button>
+        </div>
+
+        <div id="opponentQuestion" class="p-4 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-900 mb-3"></div>
+        <textarea id="opponentAnswer" rows="3" placeholder="Введіть своє коротке пояснення (мінімум 20 символів)..." class="w-full p-3 rounded-xl border border-slate-300 focus:border-sky-600 focus:outline-none text-sm bg-white"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+          <span id="charCounter" class="text-xs text-slate-500">Символів: 0 / 20 мін.</span>
+          <button onclick="saveOpponentAnswer()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+            Зафіксувати відповідь
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="goToStage(2)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold transition cursor-pointer">← Назад</button>
+        <button onclick="goToStage(4)" class="px-6 py-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold transition cursor-pointer">До підсумкового контролю →</button>
+      </div>
+    </section>
+
+    <!-- ==================== ЕТАП 4: ПІДСУМКОВИЙ КОНТРОЛЬ (до 4 б.) ==================== -->
+    <section id="stage-4" class="stage-panel space-y-6">
+      <div class="card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Етап 4 • Підсумковий контроль (9 хв)</span>
+          <h2 class="text-xl font-extrabold text-slate-900">2 тести + параметризована задача</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Правильні відповіді не відображаються до натискання кнопки перевірки. Поле відповіді захищене від вставки.</p>
+        </div>
+        <div class="text-sm font-bold px-3 py-1.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 self-start sm:self-auto">
+          Набрано на етапі: <span id="stage4ScoreDisplay">0</span> / 4 б.
+        </div>
+      </div>
+
+      <div id="controlTestsContainer" class="space-y-4 no-select"></div>
+
+      <!-- Параметризована задача (2 бали) -->
+      <div class="card p-6 no-select">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <h3 class="font-bold text-slate-900">3. Розрахункова задача</h3>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">2 б.</span>
+        </div>
+        <p id="controlTaskText" class="text-sm text-slate-700 leading-relaxed mb-4"></p>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="controlFormulaSelect" class="block text-xs font-semibold text-slate-500 mb-1">1. Оберіть правильну формулу</label>
+            <select id="controlFormulaSelect" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm"></select>
+          </div>
+          <div>
+            <label id="controlUnitLabel" for="controlNumAnswer" class="block text-xs font-semibold text-slate-500 mb-1">2. Числова відповідь (допуск ±2%)</label>
+            <input id="controlNumAnswer" type="number" step="any" placeholder="Введіть число" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div id="controlTaskFeedback" class="hidden mt-3 p-3 rounded-xl text-sm"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <button onclick="goToStage(3)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold transition cursor-pointer">← Назад</button>
+        <button id="checkControlBtn" onclick="checkControlBlock()" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition cursor-pointer">
+          Перевірити підсумковий контроль
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ЕТАП 5: РЕФЛЕКСІЯ ТА ПРОТОКОЛ ==================== -->
+    <section id="stage-5" class="stage-panel space-y-6">
+      <div class="card p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Етап 5 • Рефлексія та протокол (4 хв)</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Підсумковий протокол уроку</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyProtocol()" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+              📋 Скопіювати протокол
+            </button>
+            <button onclick="resetWithNewSeed()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              ↻ Новий варіант (новий seed)
+            </button>
+          </div>
+        </div>
+
+        <!-- Чек-лист самооцінки -->
+        <div class="mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Короткий чек-лист самооцінки учня</h3>
+          <div class="space-y-2 text-sm text-slate-700">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" class="accent-emerald-600 w-4 h-4" />
+              <span>Я впевнено розрізняю формули кількості теплоти та ККД теплового двигуна.</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" class="accent-emerald-600 w-4 h-4" />
+              <span>Я можу пояснити результати свого або однокласницького проєкту своїми словами.</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" class="accent-emerald-600 w-4 h-4" />
+              <span>Я дотримувався(-лася) принципів академічної доброчесності під час уроку.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Зведені дані протоколу -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">ID сесії (seed)</div>
+            <div id="repSessionId" class="font-mono font-bold text-slate-900 mt-0.5">—</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Витрачений час</div>
+            <div id="repTime" class="font-bold text-slate-900 mt-0.5">0 хв 0 с</div>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-xs text-amber-800">Фокус / Вставка</div>
+            <div id="repIntegrity" class="font-bold text-amber-700 mt-0.5">0 / 0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs text-emerald-800">Підсумковий бал НУШ</div>
+            <div id="repTotalScore" class="font-extrabold text-xl text-emerald-700 mt-0.5">0 / 12</div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 mb-5 text-sm">
+          <div class="p-4 rounded-xl bg-white border border-slate-200">
+            <div><span class="text-slate-500">Учень / команда:</span> <strong id="repStudent">—</strong></div>
+            <div class="mt-1"><span class="text-slate-500">Назва проєкту:</span> <strong id="repProject">—</strong></div>
+          </div>
+          <div class="p-4 rounded-xl bg-white border border-slate-200 flex flex-col justify-center">
+            <div><span class="text-slate-500">Розбивка:</span>
+              Систематизація: <strong id="repS2">0</strong>/3 •
+              Проєкт: <strong id="repS3">0</strong>/5 •
+              Контроль: <strong id="repS4">0</strong>/4
+            </div>
+            <div class="mt-1"><span class="text-slate-500">Рівень досягнень:</span> <strong id="repLevel" class="text-sky-700">Початковий</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== ГЛОБАЛЬНИЙ СТАН І SEED ====================
+    const LESSON_TOTAL_SEC = 45 * 60;
+    const PITCH_TOTAL_SEC = 3 * 60;
+
+    let sessionSeed = generateSeed();
+    let lessonSec = LESSON_TOTAL_SEC;
+    let lessonTimerId = null;
+    let lessonTimerActive = false;
+
+    let pitchSec = PITCH_TOTAL_SEC;
+    let pitchTimerId = null;
+    let pitchTimerActive = false;
+
+    let focusViolations = 0;
+    let pasteViolations = 0;
+
+    let scores = {
+      match: 0,      // до 1.5
+      errors: 0,     // до 1.5
+      rubric: 0,     // до 5
+      control: 0     // до 4
+    };
+
+    let errorsChecked = false;
+    let controlChecked = false;
+    let opponentSaved = false;
+
+    // Простий детермінований генератор випадкових чисел від seed
+    function generateSeed() {
+      return 'NUSH-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+
+    function createRng(seedStr) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function () {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    let rng = createRng(sessionSeed);
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg, kind = 'info') {
+      const el = document.getElementById('toast');
+      const map = {
+        info: 'bg-sky-50 border-sky-200 text-sky-900',
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        warn: 'bg-amber-50 border-amber-300 text-amber-900',
+        error: 'bg-rose-50 border-rose-200 text-rose-900'
+      };
+      el.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl border text-sm font-medium ${map[kind] || map.info}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function roundHalf(n) {
+      return Math.round(n * 100) / 100;
+    }
+
+    function updateAllScores() {
+      const s2 = roundHalf(scores.match + scores.errors);
+      const s3 = roundHalf(scores.rubric);
+      const s4 = roundHalf(scores.control);
+      const total = Math.min(12, Math.round(s2 + s3 + s4));
+
+      document.getElementById('stage2ScoreDisplay').textContent = s2;
+      document.getElementById('stage3ScoreDisplay').textContent = s3;
+      document.getElementById('stage4ScoreDisplay').textContent = s4;
+      document.getElementById('headerScore').textContent = total;
+      updateProtocol();
+    }
+
+    // ==================== ANTI-CHEAT ====================
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        focusViolations++;
+        document.getElementById('focusCount').textContent = focusViolations;
+        document.getElementById('modalFocusVal').textContent = focusViolations;
+        document.getElementById('integrityBadge').className = 'flex items-center gap-2 bg-amber-50 border border-amber-300 text-amber-800 rounded-xl px-3 py-1.5 text-xs font-semibold';
+        const modal = document.getElementById('focusModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        updateProtocol();
+      }
+    });
+
+    function closeFocusModal() {
+      const modal = document.getElementById('focusModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function protectPaste(el) {
+      if (!el) return;
+      el.addEventListener('paste', (e) => {
+        e.preventDefault();
+        pasteViolations++;
+        document.getElementById('pasteCount').textContent = pasteViolations;
+        document.getElementById('integrityBadge').className = 'flex items-center gap-2 bg-amber-50 border border-amber-300 text-amber-800 rounded-xl px-3 py-1.5 text-xs font-semibold';
+        showToast('Вставку тексту заблоковано! Введіть відповідь самостійно.', 'warn');
+        updateProtocol();
+      });
+    }
+
+    // ==================== ТАЙМЕРИ ====================
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleLessonTimer() {
+      const btn = document.getElementById('timerStartPauseBtn');
+      if (lessonTimerActive) {
+        clearInterval(lessonTimerId);
+        lessonTimerActive = false;
+        btn.textContent = 'Старт';
+      } else {
+        lessonTimerActive = true;
+        btn.textContent = 'Пауза';
+        lessonTimerId = setInterval(() => {
+          if (lessonSec > 0) {
+            lessonSec--;
+            document.getElementById('lessonTimer').textContent = formatMMSS(lessonSec);
+          } else {
+            clearInterval(lessonTimerId);
+            lessonTimerActive = false;
+            btn.textContent = 'Кінець';
+            showToast('Час уроку (45:00) завершено!', 'warn');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetLessonTimer() {
+      clearInterval(lessonTimerId);
+      lessonTimerActive = false;
+      lessonSec = LESSON_TOTAL_SEC;
+      document.getElementById('lessonTimer').textContent = formatMMSS(lessonSec);
+      document.getElementById('timerStartPauseBtn').textContent = 'Старт';
+    }
+
+    function togglePitchTimer() {
+      const btn = document.getElementById('pitchBtn');
+      if (pitchTimerActive) {
+        clearInterval(pitchTimerId);
+        pitchTimerActive = false;
+        btn.textContent = 'Старт';
+      } else {
+        pitchTimerActive = true;
+        btn.textContent = 'Пауза';
+        pitchTimerId = setInterval(() => {
+          if (pitchSec > 0) {
+            pitchSec--;
+            document.getElementById('pitchTimer').textContent = formatMMSS(pitchSec);
+          } else {
+            clearInterval(pitchTimerId);
+            pitchTimerActive = false;
+            btn.textContent = 'Час вийшов';
+            showToast('Регламент виступу спікера (3:00) вичерпано!', 'warn');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetPitchTimer() {
+      clearInterval(pitchTimerId);
+      pitchTimerActive = false;
+      pitchSec = PITCH_TOTAL_SEC;
+      document.getElementById('pitchTimer').textContent = formatMMSS(pitchSec);
+      document.getElementById('pitchBtn').textContent = 'Старт';
+    }
+
+    // ==================== НАВІГАЦІЯ ====================
+    function goToStage(num) {
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`stage-${num}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`nav-${num}`).classList.add('active');
+
+      document.getElementById('progressBar').style.width = `${num * 20}%`;
+      document.getElementById('progressText').textContent = `Етап ${num} із 5`;
+      if (num === 5) updateProtocol();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startLesson() {
+      if (!lessonTimerActive) toggleLessonTimer();
+      showToast('Урок розпочато! Успіхів у систематизації та захисті.', 'success');
+      goToStage(2);
+    }
+
+    // ==================== ЕТАП 2: ВІДПОВІДНОСТІ (TAP-TO-SELECT) ====================
+    const matchPairsData = [
+      { id: 'Q', left: 'Кількість теплоти (при нагріванні)', right: 'Q = c·m·Δt  [Дж]' },
+      { id: 'c', left: 'Питома теплоємність речовини', right: 'c = Q / (m·Δt)  [Дж/(кг·°C)]' },
+      { id: 'lambda', left: 'Питома теплота плавлення', right: 'λ = Q / m  [Дж/кг]' },
+      { id: 'r', left: 'Питома теплота пароутворення', right: 'r = Q / m  [Дж/кг]' },
+      { id: 'q', left: 'Питома теплота згоряння палива', right: 'q = Q / m  [Дж/кг]' },
+      { id: 'eta', left: 'ККД теплового двигуна', right: 'η = (A / Q₁)·100%  [%]' }
+    ];
+
+    let selectedLeft = null;
+    let matchedCount = 0;
+
+    function buildMatching() {
+      selectedLeft = null;
+      matchedCount = 0;
+      scores.match = 0;
+      document.getElementById('matchProgress').textContent = '0 / 6 пар';
+
+      const leftEl = document.getElementById('matchLeft');
+      const rightEl = document.getElementById('matchRight');
+      leftEl.innerHTML = '';
+      rightEl.innerHTML = '';
+
+      shuffle(matchPairsData).forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'match-item w-full text-left p-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 cursor-pointer';
+        b.textContent = item.left;
+        b.dataset.id = item.id;
+        b.onclick = () => selectLeft(b);
+        leftEl.appendChild(b);
+      });
+
+      shuffle(matchPairsData).forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'match-item w-full text-left p-3 rounded-xl border border-slate-200 bg-white text-sm font-mono text-slate-800 cursor-pointer';
+        b.textContent = item.right;
+        b.dataset.id = item.id;
+        b.onclick = () => selectRight(b);
+        rightEl.appendChild(b);
+      });
+    }
+
+    function selectLeft(btn) {
+      if (btn.classList.contains('matched')) return;
+      document.querySelectorAll('#matchLeft .match-item').forEach(x => x.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedLeft = btn;
+    }
+
+    function selectRight(btn) {
+      if (btn.classList.contains('matched') || !selectedLeft) return;
+      if (btn.dataset.id === selectedLeft.dataset.id) {
+        btn.classList.add('matched');
+        selectedLeft.classList.remove('selected');
+        selectedLeft.classList.add('matched');
+        selectedLeft = null;
+        matchedCount++;
+        scores.match = roundHalf(matchedCount * 0.25);
+        document.getElementById('matchProgress').textContent = `${matchedCount} / 6 пар`;
+        updateAllScores();
+        if (matchedCount === 6) showToast('Усі 6 пар зібрано правильно! (+1,5 б.)', 'success');
+      } else {
+        btn.classList.add('wrong');
+        setTimeout(() => btn.classList.remove('wrong'), 350);
+        showToast('Невірна пара, спробуйте ще раз.', 'error');
+      }
+    }
+
+    // ==================== ЕТАП 2: ЗНАЙДИ ПОМИЛКУ ====================
+    const errorStatements = [
+      {
+        id: 1,
+        claim: '«Під час плавлення льоду при 0 °C його температура зростає, адже ми постійно підводимо теплоту».',
+        options: [
+          { t: 'Хибно: уся підведена енергія йде на руйнування кристалічної ґратки, температура лишається 0 °C.', ok: true },
+          { t: 'Правильно: при будь-якому нагріванні температура обов’язково зростає.', ok: false },
+          { t: 'Хибно: лід під час плавлення охолоджується до −5 °C.', ok: false }
+        ]
+      },
+      {
+        id: 2,
+        claim: '«Якщо ідеально змастити деталі двигуна внутрішнього згоряння, його ККД стане 100%».',
+        options: [
+          { t: 'Хибно: частина теплоти неминуче передається холодильнику/довкіллю, тому ККД завжди < 100%.', ok: true },
+          { t: 'Правильно: втрати існують виключно через тертя поршня.', ok: false },
+          { t: 'Хибно: ККД залежить лише від кольору корпусу двигуна.', ok: false }
+        ]
+      },
+      {
+        id: 3,
+        claim: '«У формулі Q = c·m·Δt питома теплоємність вимірюється у Дж/кг».',
+        options: [
+          { t: 'Хибно: одиниця СІ для питомої теплоємності — Дж/(кг·°C).', ok: true },
+          { t: 'Правильно: температура в цій формулі не впливає на одиниці.', ok: false },
+          { t: 'Хибно: вона вимірюється у Ватах (Вт).', ok: false }
+        ]
+      }
+    ];
+
+    function buildErrorsBlock() {
+      errorsChecked = false;
+      scores.errors = 0;
+      const btn = document.getElementById('checkErrorsBtn');
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+      const c = document.getElementById('errorsContainer');
+      c.innerHTML = '';
+      errorStatements.forEach((item, i) => {
+        const opts = shuffle(item.options).map(o => `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-sky-400 text-xs sm:text-sm">
+            <input type="radio" name="err-${item.id}" value="${o.ok ? '1' : '0'}" class="mt-0.5 accent-sky-700" />
+            <span>${o.t}</span>
+          </label>
+        `).join('');
+        const div = document.createElement('div');
+        div.className = 'p-4 rounded-xl border border-slate-200 bg-white';
+        div.innerHTML = `<p class="text-sm font-semibold text-slate-900 mb-2.5">${i + 1}. ${item.claim}</p><div class="space-y-2">${opts}</div>`;
+        c.appendChild(div);
+      });
+    }
+
+    function checkErrorsBlock() {
+      if (errorsChecked) return;
+      let correct = 0;
+      errorStatements.forEach(item => {
+        const checked = document.querySelector(`input[name="err-${item.id}"]:checked`);
+        if (checked && checked.value === '1') correct++;
+      });
+      scores.errors = roundHalf(correct * 0.5);
+      errorsChecked = true;
+      document.querySelectorAll('#errorsContainer input').forEach(el => el.disabled = true);
+      const btn = document.getElementById('checkErrorsBtn');
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+      updateAllScores();
+      showToast(`Перевірено! Правильних спростувань: ${correct} із 3 (+${scores.errors} б.)`, 'success');
+    }
+
+    // ==================== ЕТАП 3: РУБРИКА ТА ОПОНЕНТ ====================
+    const opponentQuestions = [
+      'Чому вода є одним із найкращих теплоносіїв у системах опалення (з точки зору питомої теплоємності)?',
+      'Як зміниться кількість теплоти для нагрівання тіла, якщо його масу збільшити вдвічі, а різницю температур залишити тією самою?',
+      'Чому взимку опік парою небезпечніший, ніж опік окропом тієї самої температури 100 °C?',
+      'Яку перевагу має когенерація (ТЕЦ) порівняно зі звичайною ТЕС?',
+      'Чому утеплення фасаду зменшує витрати палива в котельні?',
+      'Який вид теплопередачі переважає при нагріванні повітря від радіатора опалення в кімнаті?'
+    ];
+
+    function updateRubricScore() {
+      const checked = document.querySelectorAll('.rubric-cb:checked').length;
+      scores.rubric = checked;
+      updateAllScores();
+    }
+
+    function pickOpponentQuestion() {
+      const q = opponentQuestions[Math.floor(rng() * opponentQuestions.length)];
+      document.getElementById('opponentQuestion').textContent = q;
+    }
+
+    function saveOpponentAnswer() {
+      const txt = document.getElementById('opponentAnswer').value.trim();
+      if (txt.length < 20) {
+        showToast('Введіть щонайменше 20 символів для аргументованої відповіді.', 'warn');
+        return;
+      }
+      opponentSaved = true;
+      showToast('Вашу відповідь на запитання опонента зафіксовано!', 'success');
+    }
+
+    // ==================== ЕТАП 4: ПІДСУМКОВИЙ КОНТРОЛЬ (до 4 б.) ====================
+    let controlTask = {};
+    let controlTests = [];
+
+    function buildControlBlock() {
+      controlChecked = false;
+      scores.control = 0;
+      const btn = document.getElementById('checkControlBtn');
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      document.getElementById('controlTaskFeedback').classList.add('hidden');
+      document.getElementById('controlNumAnswer').value = '';
+      document.getElementById('controlNumAnswer').disabled = false;
+      document.getElementById('controlFormulaSelect').disabled = false;
+
+      controlTests = [
+        {
+          id: 1,
+          text: 'Яка кількість теплоти виділяється під час конденсації 1 кг водяної пари при 100 °C?',
+          options: [
+            { t: 'Така сама, яка потрібна для випаровування 1 кг води при 100 °C', ok: true },
+            { t: 'Удвічі менша, ніж при випаровуванні', ok: false },
+            { t: 'Теплота не виділяється, а поглинається', ok: false }
+          ]
+        },
+        {
+          id: 2,
+          text: 'Який енергетичний ресурс є невідновлюваним?',
+          options: [
+            { t: 'Природний газ', ok: true },
+            { t: 'Енергія вітру', ok: false },
+            { t: 'Сонячна енергія', ok: false }
+          ]
+        }
+      ];
+
+      const container = document.getElementById('controlTestsContainer');
+      container.innerHTML = '';
+      controlTests.forEach((t, idx) => {
+        const opts = shuffle(t.options).map(o => `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-sky-400 text-sm">
+            <input type="radio" name="ctrl-t-${t.id}" value="${o.ok ? '1' : '0'}" class="mt-0.5 accent-sky-700" />
+            <span>${o.t}</span>
+          </label>
+        `).join('');
+        const div = document.createElement('div');
+        div.className = 'card p-5';
+        div.innerHTML = `
+          <div class="flex justify-between items-start gap-2 mb-3">
+            <p class="font-semibold text-slate-900">${idx + 1}. ${t.text}</p>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">1 б.</span>
+          </div>
+          <div class="space-y-2">${opts}</div>
+        `;
+        container.appendChild(div);
+      });
+
+      // Параметризована задача: ККД теплового двигуна
+      const Q1 = (Math.floor(rng() * 6) + 4) * 100; // 400..900 МДж
+      const eta = (Math.floor(rng() * 4) + 3) * 10; // 30, 40, 50, 60 %
+      const A = Math.round((Q1 * eta) / 100);
+
+      controlTask = {
+        Q1, A, answer: eta, unit: '%',
+        correctFormula: 'η = (A / Q₁) · 100%',
+        formulas: shuffle(['η = (A / Q₁) · 100%', 'Q = q · m', 'Q = c · m · Δt'])
+      };
+
+      document.getElementById('controlTaskText').innerHTML =
+        `Тепловий двигун отримав від нагрівника <strong>Q₁ = ${Q1} МДж</strong> теплоти та виконав корисну роботу <strong>A = ${A} МДж</strong>. Визначте ККД цього двигуна (у %).`;
+      document.getElementById('controlUnitLabel').textContent = `2. Числова відповідь (${controlTask.unit}, допуск ±2%)`;
+
+      const sel = document.getElementById('controlFormulaSelect');
+      sel.innerHTML = '<option value="">— Оберіть формулу —</option>' +
+        controlTask.formulas.map(f => `<option value="${f}">${f}</option>`).join('');
+    }
+
+    function checkControlBlock() {
+      if (controlChecked) return;
+      let s = 0;
+
+      controlTests.forEach(t => {
+        const ch = document.querySelector(`input[name="ctrl-t-${t.id}"]:checked`);
+        if (ch && ch.value === '1') s += 1;
+      });
+
+      const chosenF = document.getElementById('controlFormulaSelect').value;
+      const val = parseFloat(document.getElementById('controlNumAnswer').value);
+      const fb = document.getElementById('controlTaskFeedback');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-amber-50', 'text-amber-800', 'bg-rose-50', 'text-rose-800');
+
+      const formulaOk = chosenF === controlTask.correctFormula;
+      const numOk = !isNaN(val) && Math.abs(val - controlTask.answer) <= Math.max(0.5, controlTask.answer * 0.02);
+
+      if (formulaOk && numOk) {
+        s += 2;
+        fb.classList.add('bg-emerald-50', 'text-emerald-800');
+        fb.innerHTML = `✅ <strong>Задача розв’язана повністю!</strong> Формула та відповідь правильні (${controlTask.answer}%). (+2 б.)`;
+      } else if (formulaOk) {
+        s += 1;
+        fb.classList.add('bg-amber-50', 'text-amber-800');
+        fb.innerHTML = `⚠️ Формулу обрано правильно (+1 б.), але числова відповідь неточна. Очікувалось: ${controlTask.answer}%.`;
+      } else {
+        fb.classList.add('bg-rose-50', 'text-rose-800');
+        fb.innerHTML = `❌ Формулу обрано невірно. Правильна формула: ${controlTask.correctFormula}, відповідь: ${controlTask.answer}%.`;
+      }
+
+      scores.control = s;
+      controlChecked = true;
+      document.querySelectorAll('#controlTestsContainer input').forEach(el => el.disabled = true);
+      document.getElementById('controlNumAnswer').disabled = true;
+      document.getElementById('controlFormulaSelect').disabled = true;
+      const btn = document.getElementById('checkControlBtn');
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+
+      updateAllScores();
+      showToast(`Контрольний блок перевірено! Набрано ${s} / 4 б.`, 'success');
+    }
+
+    // ==================== ЕТАП 5: ПРОТОКОЛ ====================
+    function getLevel(score) {
+      if (score >= 10) return 'Високий (10–12 балів)';
+      if (score >= 7) return 'Достатній (7–9 балів)';
+      if (score >= 4) return 'Середній (4–6 балів)';
+      return 'Початковий (0–3 бали)';
+    }
+
+    function updateProtocol() {
+      const spent = LESSON_TOTAL_SEC - lessonSec;
+      const s2 = roundHalf(scores.match + scores.errors);
+      const s3 = roundHalf(scores.rubric);
+      const s4 = roundHalf(scores.control);
+      const total = Math.min(12, Math.round(s2 + s3 + s4));
+
+      document.getElementById('repSessionId').textContent = sessionSeed;
+      document.getElementById('stage1SessionId').textContent = sessionSeed;
+      document.getElementById('repTime').textContent = `${Math.floor(spent / 60)} хв ${spent % 60} с`;
+      document.getElementById('repIntegrity').textContent = `${focusViolations} / ${pasteViolations}`;
+      document.getElementById('repTotalScore').textContent = `${total} / 12`;
+      document.getElementById('repStudent').textContent = document.getElementById('studentName').value.trim() || 'Не вказано';
+      document.getElementById('repProject').textContent = document.getElementById('projectTitle').value.trim() || 'Не вказано';
+      document.getElementById('repS2').textContent = s2;
+      document.getElementById('repS3').textContent = s3;
+      document.getElementById('repS4').textContent = s4;
+      document.getElementById('repLevel').textContent = getLevel(total);
+    }
+
+    function copyProtocol() {
+      updateProtocol();
+      const spent = LESSON_TOTAL_SEC - lessonSec;
+      const s2 = roundHalf(scores.match + scores.errors);
+      const s3 = roundHalf(scores.rubric);
+      const s4 = roundHalf(scores.control);
+      const total = Math.min(12, Math.round(s2 + s3 + s4));
+      const text = [
+        'ПРОТОКОЛ УРОКУ З ФІЗИКИ (8 клас НУШ)',
+        'Тема: Узагальнення та систематизація знань. Захист навчальних проєктів',
+        `ID сесії (seed): ${sessionSeed}`,
+        `Учень / команда: ${document.getElementById('studentName').value.trim() || 'Не вказано'}`,
+        `Назва проєкту: ${document.getElementById('projectTitle').value.trim() || 'Не вказано'}`,
+        `Витрачений час: ${Math.floor(spent / 60)} хв ${spent % 60} с`,
+        `Академічна доброчесність: виходів із вкладки = ${focusViolations}, спроб вставки = ${pasteViolations}`,
+        `Бали: Систематизація ${s2}/3 | Проєкт ${s3}/5 | Контроль ${s4}/4`,
+        `ПІДСУМКОВИЙ БАЛ: ${total} / 12 (${getLevel(total)})`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Протокол скопійовано в буфер обміну!', 'success');
+    }
+
+    function resetWithNewSeed() {
+      sessionSeed = generateSeed();
+      rng = createRng(sessionSeed);
+      focusViolations = 0;
+      pasteViolations = 0;
+      document.getElementById('focusCount').textContent = '0';
+      document.getElementById('pasteCount').textContent = '0';
+      document.getElementById('integrityBadge').className = 'flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-1.5 text-xs font-semibold';
+      document.querySelectorAll('.rubric-cb').forEach(cb => cb.checked = false);
+      scores = { match: 0, errors: 0, rubric: 0, control: 0 };
+      resetLessonTimer();
+      resetPitchTimer();
+      buildMatching();
+      buildErrorsBlock();
+      pickOpponentQuestion();
+      buildControlBlock();
+      document.getElementById('opponentAnswer').value = '';
+      document.getElementById('charCounter').textContent = 'Символів: 0 / 20 мін.';
+      updateAllScores();
+      goToStage(1);
+      showToast(`Створено новий варіант (seed: ${sessionSeed})`, 'info');
+    }
+
+    // ==================== ІНІЦІАЛІЗАЦІЯ ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      buildMatching();
+      buildErrorsBlock();
+      pickOpponentQuestion();
+      buildControlBlock();
+      updateAllScores();
+
+      const opAns = document.getElementById('opponentAnswer');
+      const ctrlNum = document.getElementById('controlNumAnswer');
+      protectPaste(opAns);
+      protectPaste(ctrlNum);
+
+      opAns.addEventListener('input', () => {
+        document.getElementById('charCounter').textContent = `Символів: ${opAns.value.trim().length} / 20 мін.`;
+      });
+    });
+  </script>
+</body>
+</html>
